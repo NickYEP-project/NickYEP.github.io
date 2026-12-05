@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Шахматы</title>
+<link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="theme-switcher" aria-label="Выбор оформления сайта">
+  <button class="theme-toggle" type="button" aria-expanded="false" aria-controls="themeOptions"><span class="theme-toggle-icon" aria-hidden="true">🎨</span><span class="theme-toggle-label">Темы</span></button>
+  <h3>Стиль сайта</h3>
+  <div class="theme-options" id="themeOptions">
+    <button class="theme-option" type="button" data-theme-choice="white" aria-pressed="true"><span class="theme-dot"></span>White<span class="theme-preview"><i style="background:#ffffff"></i><i style="background:#dfe5e9"></i></span></button>
+    <button class="theme-option" type="button" data-theme-choice="black" aria-pressed="false"><span class="theme-dot"></span>Black<span class="theme-preview"><i style="background:#080808"></i><i style="background:#454545"></i></span></button>
+    <button class="theme-option" type="button" data-theme-choice="aqua" aria-pressed="false"><span class="theme-dot"></span>Aqua Splash<span class="theme-preview"><i style="background:#75f4e8"></i><i style="background:#007c91"></i></span></button>
+    <button class="theme-option" type="button" data-theme-choice="midnight" aria-pressed="false"><span class="theme-dot"></span>Midnight Glass<span class="theme-preview"><i style="background:#cfd3d8"></i><i style="background:#555b63"></i></span></button>
+    <button class="theme-option" type="button" data-theme-choice="nordic" aria-pressed="false"><span class="theme-dot"></span>Nordic Minimal<span class="theme-preview"><i style="background:#e9eff3"></i><i style="background:#8298aa"></i></span></button>
+    <button class="theme-option" type="button" data-theme-choice="emerald" aria-pressed="false"><span class="theme-dot"></span>Emerald Chess<span class="theme-preview"><i style="background:#65d69a"></i><i style="background:#124b38"></i></span></button>
+  </div>
+  <div class="appearance-group">
+    <h3>Цвет доски</h3>
+    <div class="appearance-grid" id="boardStyleOptions">
+      <button class="appearance-choice" type="button" data-board-style="classic" aria-pressed="true"><span class="board-swatch" style="--light-square:#f0d9b5;--dark-square:#b58863"><i></i><i></i><i></i><i></i></span>Classic</button>
+      <button class="appearance-choice" type="button" data-board-style="green" aria-pressed="false"><span class="board-swatch" style="--light-square:#eeeed2;--dark-square:#769656"><i></i><i></i><i></i><i></i></span>Green</button>
+      <button class="appearance-choice" type="button" data-board-style="blue" aria-pressed="false"><span class="board-swatch" style="--light-square:#dee3e6;--dark-square:#5b7894"><i></i><i></i><i></i><i></i></span>Ocean</button>
+      <button class="appearance-choice" type="button" data-board-style="walnut" aria-pressed="false"><span class="board-swatch" style="--light-square:#e8cda8;--dark-square:#9a6242"><i></i><i></i><i></i><i></i></span>Walnut</button>
+      <button class="appearance-choice" type="button" data-board-style="slate" aria-pressed="false"><span class="board-swatch" style="--light-square:#d7dce2;--dark-square:#687584"><i></i><i></i><i></i><i></i></span>Slate</button>
+      <button class="appearance-choice" type="button" data-board-style="lavender" aria-pressed="false"><span class="board-swatch" style="--light-square:#eee8f5;--dark-square:#8b78a8"><i></i><i></i><i></i><i></i></span>Lavender</button>
+    </div>
+  </div>
+  <div class="appearance-group">
+    <h3>Стиль фигур</h3>
+    <div class="appearance-grid" id="pieceStyleOptions">
+      <button class="appearance-choice" type="button" data-piece-style="classic" aria-pressed="true">♔ Classic</button>
+      <button class="appearance-choice" type="button" data-piece-style="soft" aria-pressed="false">♕ Soft</button>
+      <button class="appearance-choice" type="button" data-piece-style="bold" aria-pressed="false">♖ Bold</button>
+      <button class="appearance-choice" type="button" data-piece-style="wood" aria-pressed="false">♘ Wood</button>
+    </div>
+  </div>
+</div>
+<div class="container">
+  <h1>chess</h1>
+  <div class="game-area">
+    <div class="board-wrap">
+      <div id="board"></div>
+    </div>
+    <div class="sidebar">
+      <div class="panel">
+        <div class="status" id="status">Ваш ход (белые)</div>
+        <div class="stats">
+          <div>Сложность: <span id="levelLabel">Средний</span></div>
+          <div>Ходов: <span id="moveCount">0</span></div>
+        </div>
+        <div class="engine-info" id="engineInfo">Загрузка Stockfish 19 Lite...</div>
+      </div>
+
+      <div class="panel">
+        <h3>Настройки</h3>
+        <label for="level">Уровень сложности ИИ</label>
+        <select id="level">
+          <option value="1">Лёгкий</option>
+          <option value="2" selected>средний</option>
+          <option value="3">Сложный</option>
+          <option value="4">Эксперт </option>
+        </select>
+        <label for="side">Играть за</label>
+        <select id="side">
+          <option value="w" selected>Белые</option>
+          <option value="b">Чёрные</option>
+        </select>
+        <button id="newGame">🔄 Новая игра</button>
+        <button id="undoMove" class="secondary-btn" type="button">↶ Отменить ход</button>
+        <button id="saveGame" class="secondary-btn" type="button">⬇ Сохранить партию (PGN)</button>
+        <label class="sound-control" for="soundEnabled"><span>🔊 Звуки ходов</span><input id="soundEnabled" type="checkbox" checked></label>
+      </div>
+
+      <div class="panel">
+        <h3>Взятые фигуры</h3>
+        <div class="captured" id="capturedWhite"></div>
+        <div class="captured" id="capturedBlack"></div>
+      </div>
+
+      <div class="panel">
+        <h3>История ходов</h3>
+        <div class="moves" id="moves"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="celebration" id="celebration" aria-hidden="true"></div>
+
+<div class="promotion-overlay" id="promotionOverlay">
+  <div class="promotion-dialog">
+    <h3>Выберите фигуру</h3>
+    <div class="promotion-choices" id="promotionChoices"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  SVG-ФИГУРЫ (стиль Cburnett) — data-URI
+// ============================================================
+const SVG_PIECES = {
+  wK: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#fff" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#fff"/><path d="M11.5 30c5.5-3 15.5-3 21 0M11.5 33.5c5.5-3 15.5-3 21 0M11.5 37c5.5-3 15.5-3 21 0"/></g></svg>',
+  wQ: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM24.5 7.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0z"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none"/></g></svg>',
+  wR: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5" stroke-linecap="butt"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23" fill="none" stroke-linejoin="miter"/></g></svg>',
+  wB: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#fff" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke-linejoin="miter"/></g></svg>',
+  wN: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="#fff"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="#fff"/><path d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0zM14.933 15.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5z" fill="#000" stroke="#000"/></g></svg>',
+  wP: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  bK: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#000" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#000"/><path d="M20 8h5" stroke-linejoin="miter"/><path d="M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5l.01 2.1-.01-2.1C20 18 9.906 14 6.997 19.85c-2.497 5.65 4.853 9 4.853 9" stroke="#fff"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" stroke="#fff"/></g></svg>',
+  bQ: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="#000" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#000" stroke="none"><circle cx="6" cy="12" r="2.75"/><circle cx="14" cy="9" r="2.75"/><circle cx="22.5" cy="8" r="2.75"/><circle cx="31" cy="9" r="2.75"/><circle cx="39" cy="12" r="2.75"/></g><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11 38.5a35 35 1 0 0 23 0" fill="none" stroke-linecap="butt"/><path d="M11 29a35 35 1 0 1 23 0M12.5 31.5h20M11.5 34.5a35 35 0 0 0 22 0M10.5 37.5a35 35 0 0 0 24 0" fill="none" stroke="#fff"/></g></svg>',
+  bR: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="#000" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z" stroke-linecap="butt"/><path d="M14 29.5v-13h17v13H14z" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z" stroke-linecap="butt"/><path d="M12 35.5h21M13 31.5h19M14 29.5h17M14 16.5h17M11 14h23" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="miter"/></g></svg>',
+  bB: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#000" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke="#fff" stroke-linejoin="miter"/></g></svg>',
+  bN: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="#000"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="#000"/><path d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0zM14.933 15.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5z" fill="#fff" stroke="#fff"/><path d="M24.55 10.4l-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34-2.37-4.49-5.79-6.64-9.19-7.16l-.51-.1z" fill="#fff" stroke="none"/></g></svg>',
+  bP: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#000" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>'
+};
+function svgToDataUri(svg) {
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+const PIECE_URI = {};
+const WOOD_PIECE_URI = {};
+for (const k in SVG_PIECES) {
+  PIECE_URI[k] = svgToDataUri(SVG_PIECES[k]);
+  let woodSvg = SVG_PIECES[k];
+  if (k[0] === 'w') woodSvg = woodSvg.replace(/#fff/gi, '#f3dfbd').replace(/#000/gi, '#67452b');
+  else woodSvg = woodSvg.replace(/#000/gi, '#292d34').replace(/#fff/gi, '#c8d0d8');
+  WOOD_PIECE_URI[k] = svgToDataUri(woodSvg);
+}
+let activePieceStyle = 'classic';
+function getPieceUri(piece) {
+  const key = piece;
+  return activePieceStyle === 'wood' ? WOOD_PIECE_URI[key] : PIECE_URI[key];
+}
+
+// ============================================================
+//  STOCKFISH 19 LITE — шахматный движок в отдельном Worker
+//  Файлы stockfish-19-lite-single.js и .wasm должны лежать
+//  в той же папке, что chess.html.
+// ============================================================
+const aiWorker = new Worker('./stockfish-19-lite-single.js');
+let engineReady = false;
+let engineBusy = false;
+let pendingEngineSearch = null;
+let queuedEngineSearch = null;
+let ignoreNextBestMove = false;
+
+function startEngineSearch(request) {
+  if (!engineReady || engineBusy || !request) return;
+  engineBusy = true;
+  pendingEngineSearch = request;
+  request.startedAt = performance.now();
+  const moves = game.history({ verbose: true })
+    .map(m => m.from + m.to + (m.promotion || ''));
+  const positionCommand = moves.length
+    ? 'position startpos moves ' + moves.join(' ')
+    : 'position startpos';
+  aiWorker.postMessage(positionCommand);
+  const levels = {
+    1: { skill: 1, time: 250 },
+    2: { skill: 5, time: 650 },
+    3: { skill: 12, time: 1300 },
+    4: { skill: 20, time: 2200 }
+  };
+  const level = levels[aiLevel] || levels[2];
+  aiWorker.postMessage('setoption name Skill Level value ' + level.skill);
+  aiWorker.postMessage('go movetime ' + level.time);
+}
+
+function runQueuedEngineSearch() {
+  if (engineReady && !engineBusy && queuedEngineSearch) {
+    const next = queuedEngineSearch;
+    queuedEngineSearch = null;
+    startEngineSearch(next);
+  }
+}
+
+// ============================================================
+//  ИГРА
+// ============================================================
+const game = new Chess();
+let board = null;
+let playerColor = 'w';
+let aiLevel = 2;
+let isThinking = false;
+let pendingPromotion = null;
+let currentRequestId = 0;
+let lastRequestId = -1;
+
+const $status = $('#status');
+const $moves = $('#moves');
+const $moveCount = $('#moveCount');
+const $capturedWhite = $('#capturedWhite');
+const $capturedBlack = $('#capturedBlack');
+const $engineInfo = $('#engineInfo');
+const $promotionOverlay = $('#promotionOverlay');
+const $promotionChoices = $('#promotionChoices');
+
+aiWorker.onerror = function() {
+  engineReady = false;
+  engineBusy = false;
+  pendingEngineSearch = null;
+  queuedEngineSearch = null;
+  isThinking = false;
+  $engineInfo.text('Не удалось загрузить Stockfish. Проверьте файлы движка.');
+  updateStatus();
+};
+
+aiWorker.onmessage = function(e) {
+  const line = String(e.data || '').trim();
+
+  if (line === 'uciok') {
+    aiWorker.postMessage('isready');
+    return;
+  }
+  if (line === 'readyok') {
+    engineReady = true;
+    $engineInfo.text('Stockfish 19 Lite готов');
+    runQueuedEngineSearch();
+    return;
+  }
+  if (line.startsWith('id name ')) {
+    $engineInfo.text(line.slice(8) + ' загружается...');
+    return;
+  }
+  if (!line.startsWith('bestmove ')) return;
+
+  engineBusy = false;
+  if (ignoreNextBestMove) {
+    ignoreNextBestMove = false;
+    pendingEngineSearch = null;
+    runQueuedEngineSearch();
+    return;
+  }
+
+  const request = pendingEngineSearch;
+  pendingEngineSearch = null;
+  if (!request || request.requestId !== lastRequestId) {
+    runQueuedEngineSearch();
+    return;
+  }
+
+  const uciMove = line.split(/\s+/)[1];
+  if (uciMove && uciMove !== '(none)' && uciMove !== '0000') {
+    const move = {
+      from: uciMove.slice(0, 2),
+      to: uciMove.slice(2, 4)
+    };
+    if (uciMove.length > 4) move.promotion = uciMove[4];
+
+    const played = game.move(move);
+    if (played) {
+      playChessSound(game.in_check() ? 'check' : (played.captured ? 'capture' : 'move'));
+      board.position(game.fen(), false);
+      updateMoves();
+      updateCaptured();
+      highlightLastMove();
+      const elapsed = Math.round(performance.now() - request.startedAt);
+      $engineInfo.text(`Stockfish: ход за ${elapsed} мс (уровень ${aiLevel})`);
+    } else {
+      $engineInfo.text('Stockfish вернул недопустимый ход');
+    }
+  } else {
+    $engineInfo.text('Нет доступных ходов');
+  }
+
+  isThinking = false;
+  updateStatus();
+  if (game.game_over()) highlightLastMove();
+  runQueuedEngineSearch();
+};
+
+// Запускаем UCI-протокол после создания Worker.
+aiWorker.postMessage('uci');
+
+// ============================================================
+//  UI
+// ============================================================
+function updateStatus() {
+  let status = '';
+  let cls = '';
+  const turn = game.turn() === 'w' ? 'белых' : 'чёрных';
+
+  if (game.in_checkmate()) {
+    const winner = game.turn() === 'w' ? 'Чёрные' : 'Белые';
+    status = `🏆 Мат! Победили ${winner}`;
+    cls = 'win';
+  } else if (game.in_stalemate()) {
+    status = '🤝 Пат — ничья';
+    cls = 'check';
+  } else if (game.in_threefold_repetition()) {
+    status = '🤝 Ничья (троекратное повторение)';
+    cls = 'check';
+  } else if (game.insufficient_material()) {
+    status = '🤝 Ничья (недостаточно материала)';
+    cls = 'check';
+  } else if (game.in_draw()) {
+    status = '🤝 Ничья (правило 50 ходов)';
+    cls = 'check';
+  } else {
+    const check = game.in_check() ? ' — ШАХ!' : '';
+    if (isThinking) { status = '🤖 ИИ думает...'; cls = 'thinking'; }
+    else { status = `Ход ${turn}${check}`; if (game.in_check()) cls = 'check'; }
+  }
+  $status.text(status).removeClass('thinking check win').addClass(cls);
+  $('#board .square-55d63').removeClass('king-in-check');
+  if (game.in_check() && !game.game_over()) {
+    const kingColor = game.turn();
+    const boardState = game.board();
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      const piece = boardState[r][c];
+      if (piece && piece.type === 'k' && piece.color === kingColor) {
+        const files = 'abcdefgh'; const rank = 8 - r;
+        $('#board .square-' + files[c] + rank).addClass('king-in-check');
+      }
+    }
+  }
+  if (game.game_over()) { celebrateGame(); }
+  $moveCount.text(Math.ceil(game.history().length / 2));
+}
+
+function updateCaptured() {
+  const boardArr = game.board();
+  const initial = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+  const counts = { w: { p:0,n:0,b:0,r:0,q:0 }, b: { p:0,n:0,b:0,r:0,q:0 } };
+  for (const row of boardArr) {
+    for (const piece of row) {
+      if (piece && piece.type !== 'k') counts[piece.color][piece.type]++;
+    }
+  }
+  let wHTML = '', bHTML = '';
+  for (const type of ['q','r','b','n','p']) {
+    const missW = Math.max(0, initial[type] - counts.w[type]);
+    const missB = Math.max(0, initial[type] - counts.b[type]);
+    for (let i = 0; i < missW; i++) wHTML += `<img src="${getPieceUri('w' + type.toUpperCase())}" alt="Взятая белая фигура">`;
+    for (let i = 0; i < missB; i++) bHTML += `<img src="${getPieceUri('b' + type.toUpperCase())}" alt="Взятая чёрная фигура">`;
+  }
+  $capturedWhite.html(wHTML);
+  $capturedBlack.html(bHTML);
+}
+
+function updateMoves() {
+  const history = game.history();
+  let html = '';
+  for (let i = 0; i < history.length; i += 2) {
+    const num = i / 2 + 1;
+    html += `<div class="move-row"><span class="move-num">${num}.</span><span class="move">${history[i] || ''}</span><span class="move">${history[i+1] || ''}</span></div>`;
+  }
+  $moves.html(html);
+  const movesEl = $moves[0];
+  if (movesEl) movesEl.scrollTop = movesEl.scrollHeight;
+}
+
+function highlightLastMove() {
+  $('#board .square-55d63').removeClass('last-move');
+  const history = game.history({ verbose: true });
+  if (history.length === 0) return;
+  const last = history[history.length - 1];
+  $(`#board .square-${last.from}`).addClass('last-move');
+  $(`#board .square-${last.to}`).addClass('last-move');
+}
+
+// ============================================================
+//  КАСТОМНЫЙ DRAG через Pointer Events (как на chess.com)
+//  chessboard.js используется только для отрисовки доски и фигур.
+//  Его собственный drag отключён (draggable: false).
+// ============================================================
+let dragState = null;
+
+// Получить координаты клетки по точке экрана
+function pointToSquare(clientX, clientY) {
+  const boardEl = document.getElementById('board');
+  const rect = boardEl.getBoundingClientRect();
+  const cellSize = rect.width / 8;
+  let sc = Math.floor((clientX - rect.left) / cellSize);
+  let sr = Math.floor((clientY - rect.top) / cellSize);
+  if (sc < 0 || sc > 7 || sr < 0 || sr > 7) return null;
+
+  // Учитываем ориентацию доски
+  const isWhiteBottom = (playerColor === 'w');
+  let file, rank;
+  if (isWhiteBottom) {
+    file = sc;
+    rank = 7 - sr;
+  } else {
+    file = 7 - sc;
+    rank = sr;
+  }
+  return String.fromCharCode(97 + file) + (rank + 1);
+}
+
+// Найти DOM-элемент фигуры по клетке
+function getPieceElBySquare(square) {
+  const boardEl = document.getElementById('board');
+  const sqEl = boardEl.querySelector('.square-' + square);
+  if (!sqEl) return null;
+  return sqEl.querySelector('.piece-417db');
+}
+
+// Начать drag
+function startDrag(pieceEl, fromSquare, e) {
+  const rect = pieceEl.getBoundingClientRect();
+
+  // Создаём «призрак» — копию фигуры, которая летит за курсором
+  const ghost = pieceEl.cloneNode(true);
+  ghost.classList.add('dragging');
+  ghost.style.position = 'fixed';
+  ghost.style.width = rect.width + 'px';
+  ghost.style.height = rect.height + 'px';
+  ghost.style.left = rect.left + 'px';
+  ghost.style.top = rect.top + 'px';
+  ghost.style.margin = '0';
+  ghost.style.zIndex = '10000';
+  ghost.style.pointerEvents = 'none';
+  ghost.style.transition = 'none';
+  document.body.appendChild(ghost);
+
+  // Оригинал прячем
+  pieceEl.style.visibility = 'hidden';
+
+  dragState = {
+    ghost: ghost,
+    originalEl: pieceEl,
+    fromSquare: fromSquare,
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY,
+    offsetX: e.clientX - rect.left,
+    offsetY: e.clientY - rect.top,
+    moved: false
+  };
+}
+
+// Движение
+function onDragMove(clientX, clientY) {
+  if (!dragState) return;
+  if (!dragState.moved) {
+    if (Math.abs(clientX - dragState.startX) < 3 &&
+        Math.abs(clientY - dragState.startY) < 3) return;
+    dragState.moved = true;
+  }
+  dragState.ghost.style.left = (clientX - dragState.offsetX) + 'px';
+  dragState.ghost.style.top = (clientY - dragState.offsetY) + 'px';
+}
+
+// Отмена жеста (например, если ОС прервала touch/pointer-события).
+function cancelDrag() {
+  if (!dragState) return;
+  const { ghost, originalEl } = dragState;
+  if (ghost && ghost.parentNode) ghost.remove();
+  if (originalEl) originalEl.style.visibility = '';
+  dragState = null;
+}
+
+// Завершение drag
+function endDrag(clientX, clientY) {
+  if (!dragState) return;
+
+  const { ghost, originalEl, fromSquare, moved } = dragState;
+  const toSquare = pointToSquare(clientX, clientY);
+
+  // Убираем «призрак», но пока не показываем исходную фигуру:
+  // при успешном ходе доска сразу перерисуется в новой позиции.
+  if (ghost && ghost.parentNode) ghost.remove();
+  dragState = null;
+  clearLegalMoves();
+
+  const restoreOriginal = () => {
+    if (originalEl && originalEl.isConnected) originalEl.style.visibility = '';
+  };
+
+  if (!moved) {
+    restoreOriginal();
+    handleClick(fromSquare, null);
+    return;
+  }
+
+  if (!toSquare || toSquare === fromSquare) {
+    restoreOriginal();
+    return;
+  }
+
+  const legalMoves = game.moves({ square: fromSquare, verbose: true });
+  const isValid = legalMoves.some(m => m.to === toSquare);
+  if (!isValid) {
+    restoreOriginal();
+    return;
+  }
+
+  if (isPromotionMove(fromSquare, toSquare)) {
+    restoreOriginal();
+    pendingPromotion = { from: fromSquare, to: toSquare };
+    showPromotionDialog(game.turn());
+    return;
+  }
+
+  game.move({ from: fromSquare, to: toSquare });
+  playChessSound(game.in_check() ? 'check' : (game.history({verbose:true}).slice(-1)[0].captured ? 'capture' : 'move'));
+  board.position(game.fen(), false);
+  restoreOriginal();
+  updateStatus();
+  updateMoves();
+  updateCaptured();
+  highlightLastMove();
+
+  if (game.game_over()) { updateStatus(); return; }
+  if (game.turn() !== playerColor) makeAIMove();
+}
+
+// Состояние клик-клик
+let selectedSquare = null;
+
+function handleClick(square) {
+  if (isThinking || game.game_over()) return;
+  if (game.turn() !== playerColor) return;
+
+  const piece = game.get(square);
+
+  // Если уже что-то выбрано — пробуем ход
+  if (selectedSquare) {
+    if (selectedSquare === square) {
+      // Снятие выделения
+      clearSelected();
+      return;
+    }
+    const legalMoves = game.moves({ square: selectedSquare, verbose: true });
+    const isValid = legalMoves.some(m => m.to === square);
+    if (isValid) {
+      if (isPromotionMove(selectedSquare, square)) {
+        pendingPromotion = { from: selectedSquare, to: square };
+        showPromotionDialog(game.turn());
+        clearSelected();
+        return;
+      }
+      game.move({ from: selectedSquare, to: square });
+      playChessSound(game.in_check() ? 'check' : (game.history({verbose:true}).slice(-1)[0].captured ? 'capture' : 'move'));
+      board.position(game.fen(), false);
+      clearSelected();
+      updateStatus();
+      updateMoves();
+      updateCaptured();
+      highlightLastMove();
+      if (game.game_over()) { updateStatus(); return; }
+      if (game.turn() !== playerColor) makeAIMove();
+      return;
+    }
+    clearSelected();
+  }
+
+  // Выбираем свою фигуру
+  if (piece && piece.color === playerColor) {
+    selectedSquare = square;
+    // Подсветить клетку
+    $('#board .square-55d63').removeClass('click-selected');
+    $('#board .square-' + square).addClass('click-selected');
+    showLegalMoves(square);
+  }
+}
+
+function clearSelected() {
+  selectedSquare = null;
+  $('#board .square-55d63').removeClass('click-selected');
+}
+
+// ============================================================
+//  Обработчик pointer-событий на доске
+// ============================================================
+$(document).ready(function() {
+  // Инициализация доски chessboard.js БЕЗ собственного drag
+  board = Chessboard('board', {
+    draggable: false,           // отключаем встроенный drag
+    moveSpeed: 220, snapSpeed: 120, snapbackSpeed: 180,
+    position: 'start',
+    onSnapEnd: function() {},
+    pieceTheme: function(piece) {
+      return getPieceUri(piece);
+    }
+  });
+
+  // ===== Наш кастомный drag через pointer events =====
+  const boardEl = document.getElementById('board');
+
+  boardEl.addEventListener('pointerdown', function(e) {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (isThinking || game.game_over()) return;
+
+    const square = pointToSquare(e.clientX, e.clientY);
+    if (!square) return;
+
+    const piece = game.get(square);
+    if (!piece || piece.color !== playerColor) {
+      // Клик по пустой клетке или чужой фигуре — обрабатываем клик-клик
+      if (selectedSquare) handleClick(square);
+      return;
+    }
+    if (game.turn() !== playerColor) return;
+
+    const pieceEl = getPieceElBySquare(square);
+    if (!pieceEl) return;
+
+    // Захватываем pointer
+    try { boardEl.setPointerCapture(e.pointerId); } catch(err) {}
+
+    startDrag(pieceEl, square, e);
+    showLegalMoves(square);
+    e.preventDefault();
+  });
+
+  boardEl.addEventListener('pointermove', function(e) {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    onDragMove(e.clientX, e.clientY);
+    e.preventDefault();
+  });
+
+  boardEl.addEventListener('pointerup', function(e) {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    endDrag(e.clientX, e.clientY);
+    e.preventDefault();
+  });
+
+  boardEl.addEventListener('pointercancel', function(e) {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    cancelDrag();
+  });
+
+  boardEl.addEventListener('lostpointercapture', function(e) {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    cancelDrag();
+  });
+
+  // Запрет контекстного меню на доске
+  boardEl.addEventListener('contextmenu', e => e.preventDefault());
+
+  // ===== Остальные обработчики =====
+  $('#newGame').on('click', function(e) {
+    e.preventDefault();
+    newGame();
+  });
+
+  $('#undoMove').on('click', undoTurn);
+  $('#saveGame').on('click', saveGamePGN);
+
+  $('#level').on('change', function() {
+    aiLevel = parseInt($(this).val());
+    const label = $(this).find('option:selected').text().split(' ')[0];
+    $('#levelLabel').text(label);
+  });
+
+  $('#side').on('change', function() {
+    playerColor = $(this).val();
+    newGame();
+  });
+
+  $promotionChoices.on('click', 'img', function() {
+    completePromotion($(this).data('piece'));
+  });
+
+  updateStatus();
+  updateCaptured();
+  $engineInfo.text('Загрузка Stockfish 19 Lite...');
+
+  // Пересчёт при повороте экрана
+  let resizeTimer;
+  function handleResize() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function() {
+      if (board) {
+        board.resize();
+      }
+    }, 150);
+  }
+  window.addEventListener('resize', handleResize);
+  window.addEventListener('orientationchange', () => setTimeout(handleResize, 300));
+
+  // Double-tap zoom prevention
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', function(e) {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) e.preventDefault();
+    lastTouchEnd = now;
+  }, false);
+});
+
+// ============================================================
+//  Вспомогательные функции хода
+// ============================================================
+function isPromotionMove(source, target) {
+  const piece = game.get(source);
+  if (!piece || piece.type !== 'p') return false;
+  if (piece.color === 'w' && target[1] === '8') return true;
+  if (piece.color === 'b' && target[1] === '1') return true;
+  return false;
+}
+
+function showPromotionDialog(color) {
+  const pieces = ['q', 'r', 'b', 'n'];
+  $promotionChoices.html(pieces.map(p =>
+    `<img src="${getPieceUri(color + p.toUpperCase())}" data-piece="${p}" alt="${p}">`
+  ).join(''));
+  $promotionOverlay.addClass('active');
+}
+
+function completePromotion(pieceType) {
+  if (!pendingPromotion) return;
+  const { from, to } = pendingPromotion;
+  pendingPromotion = null;
+  $promotionOverlay.removeClass('active');
+
+  game.move({ from, to, promotion: pieceType });
+  const promotedMove = game.history({verbose:true}).slice(-1)[0];
+  playChessSound(game.in_check() ? 'check' : (promotedMove && promotedMove.captured ? 'capture' : 'move'));
+  board.position(game.fen(), false);
+  clearSelected();
+  updateStatus();
+  updateMoves();
+  updateCaptured();
+  highlightLastMove();
+
+  if (game.game_over()) { updateStatus(); return; }
+  if (game.turn() !== playerColor) makeAIMove();
+}
+
+function makeAIMove() {
+  isThinking = true;
+  updateStatus();
+  $engineInfo.text(engineReady ? 'Stockfish анализирует позицию...' : 'Загрузка Stockfish...');
+  currentRequestId++;
+  lastRequestId = currentRequestId;
+  const request = { requestId: currentRequestId, startedAt: 0 };
+
+  if (engineBusy) {
+    queuedEngineSearch = request;
+    if (!ignoreNextBestMove) {
+      ignoreNextBestMove = true;
+      aiWorker.postMessage('stop');
+    }
+    return;
+  }
+  if (!engineReady) {
+    queuedEngineSearch = request;
+    return;
+  }
+  startEngineSearch(request);
+}
+
+
+// ============================================================
+//  ДОПОЛНИТЕЛЬНЫЕ ВОЗМОЖНОСТИ
+// ============================================================
+function undoTurn() {
+  if (isThinking || pendingPromotion || game.history().length === 0) return;
+
+  // Отменяем последний ход ИИ и предыдущий ход игрока.
+  // Если в партии пока только один ход, отменяем только его.
+  game.undo();
+  if (game.history().length > 0) game.undo();
+
+  currentRequestId++;
+  lastRequestId = -1;
+  isThinking = false;
+  clearSelected();
+  board.position(game.fen(), false);
+  updateStatus();
+  updateMoves();
+  updateCaptured();
+  highlightLastMove();
+  $engineInfo.text('Ход отменён');
+
+  // Если после отмены очередь ИИ (например, пользователь играет чёрными),
+  // движок снова делает свой ход.
+  if (!game.game_over() && game.turn() !== playerColor) makeAIMove();
+}
+
+function saveGamePGN() {
+  const pgn = game.pgn({ max_width: 80, newline_char: '\n' }) || '';
+  const content = pgn || '[Партия пока не содержит ходов]';
+  const blob = new Blob([content + '\n'], { type: 'application/x-chess-pgn;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'my-chess-game.pgn';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $engineInfo.text('PGN-файл подготовлен');
+}
+
+// ============================================================
+//  Новая игра
+// ============================================================
+function newGame() {
+  celebratedGame = false;
+  const celebrationLayer = document.getElementById('celebration');
+  if (celebrationLayer) celebrationLayer.innerHTML = '';
+  game.reset();
+  playerColor = $('#side').val();
+  aiLevel = parseInt($('#level').val());
+
+  currentRequestId++;
+  lastRequestId = -1;
+  isThinking = false;
+  queuedEngineSearch = null;
+  if (engineBusy && !ignoreNextBestMove) {
+    ignoreNextBestMove = true;
+    aiWorker.postMessage('stop');
+  }
+  pendingPromotion = null;
+  selectedSquare = null;
+  dragState = null;
+  $promotionOverlay.removeClass('active');
+
+  $('#board').empty();
+  board = Chessboard('board', {
+    draggable: false,
+    moveSpeed: 220, snapSpeed: 120, snapbackSpeed: 180,
+    position: 'start',
+    orientation: playerColor === 'w' ? 'white' : 'black',
+    onSnapEnd: function() {},
+    pieceTheme: function(piece) {
+      return getPieceUri(piece);
+    }
+  });
+
+  updateStatus();
+  updateMoves();
+  updateCaptured();
+  $engineInfo.text(engineReady ? 'Stockfish 19 Lite готов' : 'Загрузка Stockfish 19 Lite...');
+  setTimeout(highlightLastMove, 50);
+
+  if (game.turn() !== playerColor) makeAIMove();
+}
+
+
+// Переключение цветовых тем сайта
+(function initThemeSwitcher() {
+  const buttons = document.querySelectorAll('.theme-option');
+  const switcher = document.querySelector('.theme-switcher');
+  const toggle = document.querySelector('.theme-toggle');
+  function setOpen(open) {
+    if (!switcher || !toggle) return;
+    switcher.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.querySelector('.theme-toggle-label').textContent = open ? 'Закрыть темы' : 'Темы';
+  }
+  if (toggle) toggle.addEventListener('click', () => setOpen(!switcher.classList.contains('is-open')));
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') setOpen(false); });
+  function applyTheme(theme) {
+    const allowed = ['white', 'black', 'aqua', 'midnight', 'nordic', 'emerald'];
+    const selected = allowed.includes(theme) ? theme : 'white';
+    document.body.setAttribute('data-theme', selected);
+    const accents = { white:'#7b929f', black:'#aaaaaa', aqua:'#75f4e8', midnight:'#c5c8ce', nordic:'#829eaf', emerald:'#65d69a' };
+    document.documentElement.style.setProperty('--theme-accent', accents[selected]);
+    buttons.forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.themeChoice === selected));
+    });
+    try { localStorage.setItem('chess-site-theme', selected); } catch (e) {}
+  }
+  buttons.forEach(button => button.addEventListener('click', () => { applyTheme(button.dataset.themeChoice); if (window.matchMedia('(max-width: 900px)').matches) setOpen(false); }));
+  let savedTheme = 'white';
+  try { savedTheme = localStorage.getItem('chess-site-theme') || 'white'; } catch (e) {}
+  applyTheme(savedTheme);
+})();
+
+// Выбор палитры доски и визуального стиля фигур.
+(function initBoardAppearance() {
+  const boardButtons = document.querySelectorAll('[data-board-style]');
+  const pieceButtons = document.querySelectorAll('[data-piece-style]');
+  function applyBoardStyle(style) {
+    const allowed = ['classic','green','blue','walnut','slate','lavender'];
+    const selected = allowed.includes(style) ? style : 'classic';
+    document.body.setAttribute('data-board-style', selected);
+    boardButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.boardStyle === selected)));
+    try { localStorage.setItem('chess-board-style', selected); } catch (e) {}
+  }
+  function applyPieceStyle(style) {
+    const allowed = ['classic','soft','bold','wood'];
+    activePieceStyle = allowed.includes(style) ? style : 'classic';
+    document.body.setAttribute('data-piece-style', activePieceStyle);
+    pieceButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.pieceStyle === activePieceStyle)));
+    if (board) {
+      board.position('empty', false);
+      board.position(game.fen(), false);
+    }
+    updateCaptured();
+    try { localStorage.setItem('chess-piece-style', activePieceStyle); } catch (e) {}
+  }
+  boardButtons.forEach(btn => btn.addEventListener('click', () => applyBoardStyle(btn.dataset.boardStyle)));
+  pieceButtons.forEach(btn => btn.addEventListener('click', () => applyPieceStyle(btn.dataset.pieceStyle)));
+  let savedBoard = 'classic', savedPieces = 'classic';
+  try {
+    savedBoard = localStorage.getItem('chess-board-style') || 'classic';
+    savedPieces = localStorage.getItem('chess-piece-style') || 'classic';
+  } catch (e) {}
+  applyBoardStyle(savedBoard);
+  applyPieceStyle(savedPieces);
+})();
+
+// Подсветка возможных ходов, звуки и небольшая праздничная анимация.
+function showLegalMoves(square) {
+  clearLegalMoves();
+  game.moves({ square, verbose: true }).forEach(move => {
+    const target = $('#board .square-' + move.to);
+    target.addClass('legal-target');
+  });
+}
+function clearLegalMoves() { $('#board .square-55d63').removeClass('legal-target has-piece'); }
+
+let audioContext = null;
+function playChessSound(kind = 'move') {
+  const toggle = document.getElementById('soundEnabled');
+  if (toggle && !toggle.checked) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    audioContext = audioContext || new AudioCtx();
+    if (audioContext.state === 'suspended') audioContext.resume();
+    const now = audioContext.currentTime;
+    const notes = kind === 'check' ? [660, 880] : kind === 'capture' ? [440, 330] : kind === 'end' ? [523, 659, 784] : [520];
+    notes.forEach((freq, i) => {
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.type = kind === 'check' ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * .075);
+      gain.gain.setValueAtTime(.0001, now + i * .075);
+      gain.gain.exponentialRampToValueAtTime(.075, now + i * .075 + .012);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + i * .075 + .16);
+      osc.connect(gain); gain.connect(audioContext.destination);
+      osc.start(now + i * .075); osc.stop(now + i * .075 + .17);
+    });
+  } catch (e) { /* звук необязателен и не должен мешать партии */ }
+}
+
+let celebratedGame = false;
+function celebrateGame() {
+  if (celebratedGame) return;
+  celebratedGame = true;
+  playChessSound('end');
+  const layer = document.getElementById('celebration');
+  if (!layer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  layer.innerHTML = '';
+  const colors = ['#35d6c5','#8ee3b1','#f5d76e','#7aa7ff','#f39ac7'];
+  for (let i = 0; i < 54; i++) {
+    const bit = document.createElement('i');
+    bit.className = 'confetti-piece';
+    bit.style.left = (Math.random() * 100) + 'vw';
+    bit.style.background = colors[i % colors.length];
+    bit.style.animationDelay = (Math.random() * .55) + 's';
+    bit.style.setProperty('--drift', (Math.random() * 180 - 90) + 'px');
+    layer.appendChild(bit);
+  }
+  setTimeout(() => { if (layer) layer.innerHTML = ''; }, 3300);
+}
+
+// Снимаем подсветку возможных ходов при каждом сбросе выбора.
+const originalClearSelected = clearSelected;
+clearSelected = function() { originalClearSelected(); clearLegalMoves(); };
+
+</script>
+</body>
+</html>
